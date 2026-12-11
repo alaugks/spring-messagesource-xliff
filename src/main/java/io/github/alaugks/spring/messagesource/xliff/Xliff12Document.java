@@ -3,6 +3,7 @@
 
 package io.github.alaugks.spring.messagesource.xliff;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import org.w3c.dom.Document;
@@ -48,14 +49,15 @@ class Xliff12Document extends XliffDocument implements XliffDocumentInterface {
 	 * @return map of key to translated text; empty if the document is not an XLIFF document.
 	 */
 	public Map<String, String> getUnits() {
-		Map<String, String> transUnits = new HashMap<>();
 		if (this.isXliffDocument()) {
 			NodeList nodeList = this.root.getElementsByTagName("trans-unit");
+			Map<String, String> transUnits = new HashMap<>((int) Math.ceil(nodeList.getLength() / 0.75));
 			for (int i = 0; i < nodeList.getLength(); i++) {
 				this.addTransUnit((Element) nodeList.item(i), transUnits);
 			}
+			return transUnits;
 		}
-		return transUnits;
+		return Collections.emptyMap();
 	}
 
 	/**

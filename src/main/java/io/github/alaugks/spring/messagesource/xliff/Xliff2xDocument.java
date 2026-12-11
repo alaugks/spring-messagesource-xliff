@@ -5,6 +5,7 @@ package io.github.alaugks.spring.messagesource.xliff;
 
 import io.github.alaugks.spring.messagesource.xliff.exception.XliffMessageSourceRuntimeException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -89,14 +90,15 @@ class Xliff2xDocument extends XliffDocument implements XliffDocumentInterface {
 	 */
 	@Override
 	public Map<String, String> getUnits() {
-		Map<String, String> transUnits = new HashMap<>();
 		if (this.isXliffDocument()) {
-			NodeList units = this.root.getElementsByTagName("unit");
-			for (int i = 0; i < units.getLength(); i++) {
-				this.addUnit((Element) units.item(i), transUnits);
+			NodeList nodeList = this.root.getElementsByTagName("unit");
+			Map<String, String> transUnits = new HashMap<>((int) Math.ceil(nodeList.getLength() / 0.75));
+			for (int i = 0; i < nodeList.getLength(); i++) {
+				this.addUnit((Element) nodeList.item(i), transUnits);
 			}
+			return transUnits;
 		}
-		return transUnits;
+		return Collections.emptyMap();
 	}
 
 	/**
