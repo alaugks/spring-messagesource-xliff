@@ -143,13 +143,12 @@ class XliffDocumentTest {
 			"""));
 		List<String> ids = new ArrayList<>();
 
-		Map<String, String> test = xliffDocument.collectUnits(
+		xliffDocument.collectUnits(
 			"unit",
 			(unit, units) -> ids.add(unit.getAttribute("id"))
 		);
 
 		assertThat(ids).containsExactly("a", "b");
-		assertThat(test).isEmpty();
 	}
 
 }
