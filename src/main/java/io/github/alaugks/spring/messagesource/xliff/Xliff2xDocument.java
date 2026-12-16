@@ -5,9 +5,7 @@ package io.github.alaugks.spring.messagesource.xliff;
 
 import io.github.alaugks.spring.messagesource.xliff.exception.XliffMessageSourceRuntimeException;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -90,15 +88,7 @@ class Xliff2xDocument extends XliffDocument implements XliffDocumentInterface {
 	 */
 	@Override
 	public Map<String, String> getUnits() {
-		if (this.isXliffDocument()) {
-			NodeList nodeList = this.root.getElementsByTagName("unit");
-			Map<String, String> transUnits = new HashMap<>((int) Math.ceil(nodeList.getLength() / 0.75));
-			for (int i = 0; i < nodeList.getLength(); i++) {
-				this.addUnit((Element) nodeList.item(i), transUnits);
-			}
-			return transUnits;
-		}
-		return Collections.emptyMap();
+		return this.collectUnits("unit", this::addUnit);
 	}
 
 	/**
@@ -131,7 +121,7 @@ class Xliff2xDocument extends XliffDocument implements XliffDocumentInterface {
 	 * Adds the unit's key and value to the map, skipping it when it has no key
 	 * or no segments.
 	 */
-	private void addUnit(Element unit, Map<String, String> transUnits) {
+	private void addUnit(Element unit, Map<String, String> units) {
 		String key = this.unitKey(unit);
 		if (key.isEmpty()) {
 			return;
@@ -141,7 +131,7 @@ class Xliff2xDocument extends XliffDocument implements XliffDocumentInterface {
 		if (!pgsSwitch.isEmpty()) {
 			String icu = this.icuPatternGenerator.generate(unit, pgsSwitch);
 			if (!icu.isEmpty()) {
-				transUnits.put(key, icu);
+				units.put(key, icu);
 			}
 			return;
 		}
@@ -152,7 +142,7 @@ class Xliff2xDocument extends XliffDocument implements XliffDocumentInterface {
 		}
 
 		String assembled = this.concatSegments(elements);
-		transUnits.put(key, this.isPreservesWhitespace(elements) ? assembled : assembled.trim());
+		units.put(key, this.isPreservesWhitespace(elements) ? assembled : assembled.trim());
 	}
 
 	/**

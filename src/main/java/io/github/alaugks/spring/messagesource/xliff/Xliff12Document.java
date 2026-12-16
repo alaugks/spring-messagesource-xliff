@@ -3,12 +3,9 @@
 
 package io.github.alaugks.spring.messagesource.xliff;
 
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.Map;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
-import org.w3c.dom.NodeList;
 
 /**
  * Reads translation units from a parsed XLIFF 1.2 document.
@@ -48,16 +45,9 @@ class Xliff12Document extends XliffDocument implements XliffDocumentInterface {
 	 *
 	 * @return map of key to translated text; empty if the document is not an XLIFF document.
 	 */
+	@Override
 	public Map<String, String> getUnits() {
-		if (this.isXliffDocument()) {
-			NodeList nodeList = this.root.getElementsByTagName("trans-unit");
-			Map<String, String> transUnits = new HashMap<>((int) Math.ceil(nodeList.getLength() / 0.75));
-			for (int i = 0; i < nodeList.getLength(); i++) {
-				this.addTransUnit((Element) nodeList.item(i), transUnits);
-			}
-			return transUnits;
-		}
-		return Collections.emptyMap();
+		return this.collectUnits("trans-unit", this::addUnit);
 	}
 
 	/**
@@ -88,7 +78,7 @@ class Xliff12Document extends XliffDocument implements XliffDocumentInterface {
 	/**
 	 * Adds the trans-unit's key and value to the map, skipping it when it has no key.
 	 */
-	private void addTransUnit(Element transUnit, Map<String, String> transUnits) {
+	private void addUnit(Element transUnit, Map<String, String> units) {
 		String key = this.firstNonEmpty(
 			transUnit.getAttribute("resname"),
 			transUnit.getAttribute("id")
@@ -101,7 +91,7 @@ class Xliff12Document extends XliffDocument implements XliffDocumentInterface {
 		Element valueElement = target != null
 			? target
 			: firstChildElement(transUnit, SOURCE);
-		transUnits.put(key, this.value(valueElement));
+		units.put(key, this.value(valueElement));
 	}
 
 }

@@ -5,6 +5,8 @@ package io.github.alaugks.spring.messagesource.xliff;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.junit.jupiter.api.Test;
@@ -117,4 +119,37 @@ class XliffDocumentTest {
 
 		assertThat(xliffDocument.rawValue(element)).isEmpty();
 	}
+
+	@Test
+	void test_collect_units_hands_each_unit_element_to_consumer() {
+		Xliff2xDocument xliffDocument = new Xliff2xDocument(TestHelper.parseDocument("""
+			<?xml version="1.0" encoding="utf-8"?>
+			<xliff srcLang="en" trgLang="de" xmlns="urn:oasis:names:tc:xliff:document:2.0">
+			    <file id="f1">
+			        <unit id="a">
+			            <segment>
+			                <source>source</source>
+			                <target>target</target>
+			            </segment>
+			        </unit>
+					<unit id="b">
+			            <segment>
+			                <source>source</source>
+			                <target>target</target>
+			            </segment>
+			        </unit>
+			    </file>
+			</xliff>
+			"""));
+		List<String> ids = new ArrayList<>();
+
+		Map<String, String> test = xliffDocument.collectUnits(
+			"unit",
+			(unit, units) -> ids.add(unit.getAttribute("id"))
+		);
+
+		assertThat(ids).containsExactly("a", "b");
+		assertThat(test).isEmpty();
+	}
+
 }
