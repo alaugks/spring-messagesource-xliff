@@ -3,12 +3,17 @@
 
 package io.github.alaugks.spring.messagesource.xliff;
 
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
+import java.util.function.BiConsumer;
 import javax.xml.XMLConstants;
 import org.jspecify.annotations.Nullable;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
 
 /**
  * Abstract base for reading translation units from a parsed XLIFF document.
@@ -93,6 +98,27 @@ abstract class XliffDocument {
 	 */
 	protected boolean isXliffDocument() {
 		return "xliff".equals(elementName(this.root));
+	}
+
+	/**
+	 * Collects the translation units: every element with the given local name
+	 * is handed to the consumer, which puts its key and value into the map.
+	 *
+	 * @param unitElementName the unit element name ({@code trans-unit} or {@code unit}).
+	 * @param consumer       adds one unit element to the map, or skips it.
+	 * @return map of key to translated text; empty if the document is
+	 *         not an XLIFF document.
+	 */
+	protected Map<String, String> collectUnits(String unitElementName, BiConsumer<Element, Map<String, String>> consumer) {
+		if (!this.isXliffDocument()) {
+			return Collections.emptyMap();
+		}
+		NodeList nodeList = this.root.getElementsByTagName(unitElementName);
+		Map<String, String> units = new HashMap<>((int) Math.ceil(nodeList.getLength() / 0.75));
+		for (int i = 0; i < nodeList.getLength(); i++) {
+			consumer.accept((Element) nodeList.item(i), units);
+		}
+		return units;
 	}
 
 	/**
